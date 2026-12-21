@@ -277,6 +277,9 @@ ascendancy!(
     DiscipleOfVarashta("Disciple of Varashta") => Sorceress,
     Oracle => Druid,
     Shaman => Druid,
+    MasterAtArms("Master at Arms") => Duelist,
+    Knight => Duelist,
+    Infiltrator => Shadow,
 
     // Legacy of Phrecia
     Antiquarian => Marauder,

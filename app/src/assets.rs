@@ -1,70 +1,99 @@
-use shared::{Ascendancy, AscendancyOrClass, Class, GameVersion};
+use shared::{AscendancyOrClass, GameVersion};
 
-pub fn ascendancy_image(ascendancy_or_class: AscendancyOrClass) -> &'static str {
-    macro_rules! assets {
-        ($($v:expr, $name:pat => $file:ident),+) => {
-            match ascendancy_or_class {
-                $($name => concat!(
-                    "https://assets.pobb.in/", $v, "/Art/2DArt/UIImages/Common/Icon", stringify!($file), ".webp"
-                ),)+
+pub fn ascendancy_image(version: GameVersion, value: AscendancyOrClass) -> &'static str {
+    use shared::{
+        Ascendancy::*,
+        AscendancyOrClass::*,
+        Class::*,
+        GameVersion::{One, Two},
+    };
 
-                AscendancyOrClass::Ascendancy(a) => ascendancy_image(AscendancyOrClass::Class(a.class())),
-            }
+    macro_rules! icon {
+        ($version:literal, $file:ident) => {
+            concat!(
+                "https://assets.pobb.in/",
+                $version,
+                "/Art/2DArt/UIImages/Common/Icon",
+                stringify!($file),
+                ".webp"
+            )
         };
     }
 
-    // TODO: this needs to be version dependent, because of the overlap in classes/ascendancies
-    assets!(
-        // Class
-        1, AscendancyOrClass::Class(Class::Duelist) => StrDex,
-        1, AscendancyOrClass::Class(Class::Marauder) => Str,
-        1, AscendancyOrClass::Class(Class::Ranger) => Dex,
-        1, AscendancyOrClass::Class(Class::Scion) => StrDexInt,
-        1, AscendancyOrClass::Class(Class::Shadow) => DexInt,
-        1, AscendancyOrClass::Class(Class::Templar) => StrInt,
-        1, AscendancyOrClass::Class(Class::Witch) => Int,
-        2, AscendancyOrClass::Class(Class::Warrior) => StrFourb,
-        2, AscendancyOrClass::Class(Class::Mercenary) => StrDexFourb,
-        2, AscendancyOrClass::Class(Class::Huntress) => DexFourb,
-        2, AscendancyOrClass::Class(Class::Monk) => DexIntFourb,
-        2, AscendancyOrClass::Class(Class::Sorceress) => IntFourb,
-        2, AscendancyOrClass::Class(Class::Druid) => StrIntFourb,
-        // Ascendancy
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Ascendant) => StrDexInt_Ascendant,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Assassin) => DexInt_Assassin,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Berserker) => Str_Berserker,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Champion) => StrDex_Champion,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Chieftain) => Str_Chieftain,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Deadeye) => Dex_Deadeye,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Elementalist) => Int_Elementalist,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Gladiator) => StrDex_Gladiator,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Guardian) => StrInt_Guardian,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Hierophant) => StrInt_Hierophant,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Inquisitor) => StrInt_Inquisitor,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Juggernaut) => Str_Juggernaut,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Necromancer) => Int_Necromancer,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Occultist) => Int_Occultist,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Pathfinder) => Dex_Pathfinder,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Raider) => Dex_Raider,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Reliquarian) => StrDexInt_Reliquarian,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Luminary) => StrDexInt_Luminary,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::BloodMage) => IntFour_Witch2,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::Infernalist) => IntFour_Witch1,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::Titan) => StrFourb_Warrior1,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::Warbringer) => StrFourb_Warrior2,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::WitchHunter) => StrDexFourb_Mercenary2,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::GemlingLegionnaire) => StrDexFourb_Mercenary3,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::Invoker) => DexIntFourb_Monk2,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::AcolyteOfChayula) => DexIntFourb_Monk3,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::Stormweaver) => IntFourb_Sorceress1,
-        2, AscendancyOrClass::Ascendancy(Ascendancy::Chronomancer) => IntFourb_Sorceress2,
+    match (version, value) {
+        // PoE 2
+        (Two, Class(Ranger)) => icon!(2, DexFour),
+        (Two, Ascendancy(Deadeye)) => icon!(2, DexFour_Ranger1),
+        (Two, Ascendancy(Pathfinder)) => icon!(2, DexFour_Ranger3),
+        (_, Class(Huntress)) => icon!(2, DexFourb),
+        (_, Ascendancy(Amazon)) => icon!(2, DexFourb_Huntress1),
+        (_, Ascendancy(SpiritWalker)) => icon!(2, DexFourb_Huntress2),
+        (_, Ascendancy(Ritualist)) => icon!(2, DexFourb_Huntress3),
+        (_, Class(Warrior)) => icon!(2, StrFourb),
+        (_, Ascendancy(Titan)) => icon!(2, StrFourb_Warrior1),
+        (_, Ascendancy(Warbringer)) => icon!(2, StrFourb_Warrior2),
+        (_, Ascendancy(SmithOfKitava)) => icon!(2, StrFourb_Warrior3),
+        (Two, Class(Duelist)) => icon!(2, StrDexFour),
+        (_, Ascendancy(MasterAtArms)) => icon!(2, StrDexFour_Duelist1),
+        (_, Ascendancy(Knight)) => icon!(2, StrDexFour_Duelist2),
+        (_, Class(Mercenary)) => icon!(2, StrDexFourb),
+        (_, Ascendancy(Tactician)) => icon!(2, StrDexFourb_Mercenary1),
+        (_, Ascendancy(WitchHunter)) => icon!(2, StrDexFourb_Mercenary2),
+        (_, Ascendancy(GemlingLegionnaire)) => icon!(2, StrDexFourb_Mercenary3),
+        (_, Class(Druid)) => icon!(2, StrIntFourb),
+        (_, Ascendancy(Oracle)) => icon!(2, StrIntFourb_Druid1),
+        (_, Ascendancy(Shaman)) => icon!(2, StrIntFourb_Druid2),
+        (Two, Class(Witch)) => icon!(2, IntFour),
+        (_, Ascendancy(Infernalist)) => icon!(2, IntFour_Witch1),
+        (_, Ascendancy(BloodMage)) => icon!(2, IntFour_Witch2),
+        (_, Ascendancy(Lich)) => icon!(2, IntFour_Witch3),
+        (_, Ascendancy(AbyssalLich)) => icon!(2, IntFour_Witch3b),
+        (_, Class(Sorceress)) => icon!(2, IntFourb),
+        (_, Ascendancy(Stormweaver)) => icon!(2, IntFourb_Sorceress1),
+        (_, Ascendancy(Chronomancer)) => icon!(2, IntFourb_Sorceress2),
+        (_, Ascendancy(DiscipleOfVarashta)) => icon!(2, IntFourb_Sorceress3),
+        (Two, Class(Shadow)) => icon!(2, DexIntFour),
+        (Two, Ascendancy(Assassin)) => icon!(2, DexIntFour_Shadow1),
+        (_, Ascendancy(Infiltrator)) => icon!(2, DexIntFour_Shadow2),
+        (_, Class(Monk)) => icon!(2, DexIntFourb),
+        (_, Ascendancy(MartialArtist)) => icon!(2, DexIntFourb_Monk1),
+        (_, Ascendancy(Invoker)) => icon!(2, DexIntFourb_Monk2),
+        (_, Ascendancy(AcolyteOfChayula)) => icon!(2, DexIntFourb_Monk3),
 
+        // PoE 1
+        (One, Class(Duelist)) => icon!(1, StrDex),
+        (_, Class(Marauder)) => icon!(1, Str),
+        (One, Class(Ranger)) => icon!(1, Dex),
+        (_, Class(Scion)) => icon!(1, StrDexInt),
+        (One, Class(Shadow)) => icon!(1, DexInt),
+        (_, Class(Templar)) => icon!(1, StrInt),
+        (One, Class(Witch)) => icon!(1, Int),
+        (_, Ascendancy(Ascendant)) => icon!(1, StrDexInt_Ascendant),
+        (One, Ascendancy(Assassin)) => icon!(1, DexInt_Assassin),
+        (_, Ascendancy(Berserker)) => icon!(1, Str_Berserker),
+        (_, Ascendancy(Champion)) => icon!(1, StrDex_Champion),
+        (_, Ascendancy(Chieftain)) => icon!(1, Str_Chieftain),
+        (One, Ascendancy(Deadeye)) => icon!(1, Dex_Deadeye),
+        (_, Ascendancy(Elementalist)) => icon!(1, Int_Elementalist),
+        (_, Ascendancy(Gladiator)) => icon!(1, StrDex_Gladiator),
+        (_, Ascendancy(Guardian)) => icon!(1, StrInt_Guardian),
+        (_, Ascendancy(Hierophant)) => icon!(1, StrInt_Hierophant),
+        (_, Ascendancy(Inquisitor)) => icon!(1, StrInt_Inquisitor),
+        (_, Ascendancy(Juggernaut)) => icon!(1, Str_Juggernaut),
+        (_, Ascendancy(Necromancer)) => icon!(1, Int_Necromancer),
+        (_, Ascendancy(Occultist)) => icon!(1, Int_Occultist),
+        (One, Ascendancy(Pathfinder)) => icon!(1, Dex_Pathfinder),
+        (_, Ascendancy(Raider)) => icon!(1, Dex_Raider),
+        (_, Ascendancy(Reliquarian)) => icon!(1, StrDexInt_Reliquarian),
+        (_, Ascendancy(Luminary)) => icon!(1, StrDexInt_Luminary),
         // No new asset for Warden yet.
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Warden) => Dex_Raider,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Saboteur) => DexInt_Saboteur,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Slayer) => StrDex_Slayer,
-        1, AscendancyOrClass::Ascendancy(Ascendancy::Trickster) => DexInt_Trickster
-    )
+        (_, Ascendancy(Warden)) => icon!(1, Dex_Raider),
+        (_, Ascendancy(Saboteur)) => icon!(1, DexInt_Saboteur),
+        (_, Ascendancy(Slayer)) => icon!(1, StrDex_Slayer),
+        (_, Ascendancy(Trickster)) => icon!(1, DexInt_Trickster),
+
+        (_, Ascendancy(asc)) => ascendancy_image(version, Class(asc.class())),
+    }
 }
 
 pub fn logo() -> &'static str {
@@ -82,7 +111,7 @@ pub fn item_image_url(v: GameVersion, item_image_name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use shared::{Ascendancy, Class};
+    use shared::{Ascendancy, Class, GameVersion};
 
     use crate::assets::ascendancy_image;
 
@@ -90,15 +119,15 @@ mod tests {
     fn test_ascendancy_images() {
         assert_eq!(
             "https://assets.pobb.in/1/Art/2DArt/UIImages/Common/IconStrDexInt_Ascendant.webp",
-            ascendancy_image(Ascendancy::Ascendant.into())
+            ascendancy_image(GameVersion::One, Ascendancy::Ascendant.into())
         );
         assert_eq!(
             "https://assets.pobb.in/1/Art/2DArt/UIImages/Common/IconStrInt_Hierophant.webp",
-            ascendancy_image(Ascendancy::Hierophant.into())
+            ascendancy_image(GameVersion::One, Ascendancy::Hierophant.into())
         );
         assert_eq!(
             "https://assets.pobb.in/1/Art/2DArt/UIImages/Common/IconDexInt.webp",
-            ascendancy_image(Class::Shadow.into())
+            ascendancy_image(GameVersion::One, Class::Shadow.into())
         );
     }
 }
