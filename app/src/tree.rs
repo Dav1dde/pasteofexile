@@ -46,7 +46,8 @@ impl SvgTree {
             (Two, Some("0_3") | Some("0.3")) => "/assets/4.0.svg",
             (Two, Some("0_4") | Some("0.4")) => "/assets/4.4.svg",
             (Two, Some("0_5") | Some("0.5")) => "/assets/4.5.svg",
-            (Two, _) => "/assets/4.5.svg",
+            (Two, Some("1_0") | Some("1.0")) => "/assets/1.0.svg",
+            (Two, _) => "/assets/1.0.svg",
         }
     }
 
